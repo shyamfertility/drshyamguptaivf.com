@@ -2324,7 +2324,6 @@ footer.mega address{font-style:normal;display:grid;gap:.4rem;font-size:.9rem}
   var btn = f.querySelector('button[type="submit"]');
   function waUrl(lines) { return f.getAttribute("action") + "?text=" + encodeURIComponent(lines.join("\n")); }
   function openWa(url) { var w = window.open(url, "_blank", "noopener"); if (!w) location.href = url; }
-  function mark(name) { try { window.dsgTrack && window.dsgTrack(name); } catch (e) {} }
   f.addEventListener("submit", function (ev) {
     ev.preventDefault();
     if (!f.reportValidity()) return;
@@ -2355,7 +2354,6 @@ footer.mega address{font-style:normal;display:grid;gap:.4rem;font-size:.9rem}
       .then(function (out) {
         clearTimeout(timer);
         if (!out || !out.ok) throw new Error((out && out.error) || "failed");
-        mark("book");
         var done = document.createElement("div");
         done.className = "book-done";
         done.setAttribute("role", "status");
