@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Call requests · Dr Shyam N Gupta</title>
+<link rel="icon" href="/favicon.ico">
+<style>
+:root{--bg:#FAF9F6;--surface:#fff;--ink:#191D1B;--body:#3A4541;--muted:#5A6661;--line:#E4E0D6;--soft:#EEEBE3;
+  --brand:#0D5C54;--lime:#DFF080;--on-lime:#15301F;--err:#9B2318;--tint:#E5F1ED;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--body);font:16px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:calc(.8rem + env(safe-area-inset-top,0px)) 1rem .8rem}
+.hin{max-width:860px;margin:0 auto;display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
+h1{margin:0;font:700 1.25rem/1.2 Georgia,serif;color:var(--ink);flex:1}
+main{max-width:860px;margin:0 auto;padding:1rem 1rem 4rem;display:grid;gap:1rem}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;border-radius:999px;padding:.6rem 1.1rem;font:700 .92rem var(--sans);border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;text-decoration:none}
+.btn.primary{background:var(--lime);border-color:var(--lime);color:var(--on-lime)}
+.btn[disabled]{opacity:.55}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:1rem}
+.muted{color:var(--muted);font-size:.88rem}
+.err{color:var(--err);font-size:.9rem}
+.filters{display:flex;gap:.5rem;flex-wrap:wrap}
+.filters select,.filters input{font:inherit;font-size:.92rem;padding:.5rem .7rem;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)}
+.filters input{flex:1;min-width:10rem}
+.req{display:grid;gap:.45rem}
+.req .top{display:flex;justify-content:space-between;gap:.6rem;align-items:baseline;flex-wrap:wrap}
+.req b{color:var(--ink);font-size:1.05rem}
+.pill{display:inline-block;font-size:.72rem;font-weight:800;padding:.12rem .5rem;border-radius:999px;background:var(--lime);color:var(--on-lime);margin-left:.35rem;vertical-align:middle}
+.actions{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
+.actions select{font:inherit;font-size:.9rem;padding:.45rem .6rem;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.note{font-size:.92rem;background:var(--tint);border-radius:10px;padding:.5rem .7rem}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><div class="hin">
+  <h1>Call requests</h1>
+  <button class="btn" id="refresh" type="button" hidden>Refresh</button>
+  <button class="btn" id="signout" type="button" hidden>Sign out</button>
+</div></header>
+
+<main>
+  <section id="v-loading" class="card"><p class="muted">Loading&#8230;</p></section>
+
+  <section id="v-signin" class="card" hidden>
+    <p style="margin:0 0 .9rem">Private page for Dr Shyam N Gupta&#8217;s clinic team. Sign in to see call requests from the website.</p>
+    <button class="btn primary" id="google" type="button">Sign in with Google</button>
+    <p class="err" id="signin-msg" hidden></p>
+  </section>
+
+  <section id="v-denied" class="card" hidden>
+    <p style="margin:0 0 .6rem"><b>Signed in as <span id="denied-email"></span>.</b></p>
+    <p class="muted" style="margin:0 0 .9rem">This account has not been given access yet. Ask Claude to give it access, then press Refresh.</p>
+    <button class="btn" id="denied-refresh" type="button">Refresh</button>
+  </section>
+
+  <section id="v-list" hidden style="display:grid;gap:1rem">
+    <div class="filters">
+      <select id="f-status" aria-label="Show">
+        <option value="open">Still to call</option>
+        <option value="">All requests</option>
+        <option value="called">Called</option>
+        <option value="booked">Booked</option>
+        <option value="not_reachable">Not reachable</option>
+        <option value="closed">Closed</option>
+      </select>
+      <input id="f-q" type="search" placeholder="Search name, phone, reason" aria-label="Search">
+    </div>
+    <p class="muted" id="count" style="margin:0"></p>
+    <div id="list" style="display:grid;gap:.8rem"></div>
+  </section>
+</main>
+
+<script type="module">
+import { createClient } from "https://cdn.jsdelivr.net/npm/@neon/neon-js@0.10.2/+esm";
+const AUTH = "https://ep-orange-frost-azh48mao.neonauth.c-3.ap-southeast-1.aws.neon.tech/neondb/auth";
+const DATA = "https://ep-orange-frost-azh48mao.apirest.c-3.ap-southeast-1.aws.neon.tech/neondb/rest/v1";
+const client = createClient({ auth: { url: AUTH }, dataApi: { url: DATA } });
+
+const STATUS = { new: "New", not_reachable: "Not reachable", called: "Called", booked: "Booked", closed: "Closed" };
+const $ = (id) => document.getElementById(id);
+const VIEWS = ["v-loading", "v-signin", "v-denied", "v-list"];
+const show = (id) => VIEWS.forEach((v) => { $(v).hidden = v !== id; });
+function el(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  for (const k in attrs || {}) { if (k === "text") e.textContent = attrs[k]; else if (k === "class") e.className = attrs[k]; else e.setAttribute(k, attrs[k]); }
+  kids.forEach((c) => c != null && e.append(c));
+  return e;
+}
+const digits = (p) => { const d = String(p || "").replace(/\D/g, ""); return d.length === 10 ? "91" + d : d; };
+const when = (x) => new Date(x).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+const isOpen = (c) => c.status === "new" || c.status === "not_reachable";
+let calls = [];
+
+function render() {
+  const st = $("f-status").value, q = $("f-q").value.trim().toLowerCase();
+  const rows = calls.filter((c) => (st === "open" ? isOpen(c) : !st || c.status === st) &&
+    (!q || [c.full_name, c.phone, c.reason, c.note].join(" ").toLowerCase().includes(q)));
+  const open = calls.filter(isOpen).length;
+  $("count").textContent = open + " still to call · " + calls.length + " in total";
+  const list = $("list"); list.textContent = "";
+  if (!rows.length) { list.append(el("p", { class: "muted", text: calls.length ? (st === "open" ? "Everyone has been called." : "Nothing matches.") : "No call requests yet." })); return; }
+  rows.forEach((c) => {
+    const name = el("b", { text: c.full_name });
+    const head = el("div", { class: "top" }, el("div", null, name, c.status === "new" ? el("span", { class: "pill", text: "New" }) : null), el("span", { class: "muted", text: when(c.created_at) }));
+    const line = el("div", { text: c.reason + " · " + (c.call_time || "Any time") + " · " + (c.language || "") });
+    const card = el("div", { class: "card req" }, head, line);
+    if (c.note) card.append(el("div", { class: "note", text: "“" + c.note + "”" }));
+    const src = c.ref_host || c.utm_source; if (src) card.append(el("div", { class: "muted", text: "Came from " + src }));
+    const sel = el("select", { "aria-label": "Status for " + c.full_name });
+    Object.keys(STATUS).forEach((k) => sel.append(el("option", { value: k, text: STATUS[k] })));
+    sel.value = c.status;
+    const msg = el("span", { class: "muted" });
+    sel.onchange = async () => {
+      sel.disabled = true; msg.className = "muted"; msg.textContent = "Saving…";
+      const { error } = await client.rpc("desk_set_call_status", { rid: c.id, st: sel.value });
+      sel.disabled = false;
+      if (error) { sel.value = c.status; msg.className = "err"; msg.textContent = "Not saved. Try again."; return; }
+      c.status = sel.value; msg.textContent = "Saved"; setTimeout(render, 800);
+    };
+    card.append(el("div", { class: "actions" },
+      el("a", { class: "btn primary", href: "tel:+" + digits(c.phone), text: "Call " + c.phone }),
+      el("a", { class: "btn", href: "https://wa.me/" + digits(c.phone), target: "_blank", rel: "noopener", text: "WhatsApp" }),
+      sel, msg));
+    list.append(card);
+  });
+}
+
+async function load() {
+  $("refresh").disabled = true;
+  try {
+    const { data: s } = await client.auth.getSession();
+    if (!s || !s.user) { $("refresh").hidden = $("signout").hidden = true; show("v-signin"); return; }
+    $("signout").hidden = false;
+    const who = await client.rpc("desk_whoami");
+    if (who.error) throw who.error;
+    if (!who.data || !who.data.allowed) { $("denied-email").textContent = (who.data && who.data.email) || s.user.email || ""; $("refresh").hidden = true; show("v-denied"); return; }
+    const r = await client.rpc("desk_call_requests");
+    if (r.error) throw r.error;
+    calls = r.data || [];
+    $("refresh").hidden = false; show("v-list"); render();
+  } catch (e) {
+    show("v-loading");
+    $("v-loading").textContent = "";
+    $("v-loading").append(el("p", { class: "err", text: "Could not load the list. Check your connection and press Refresh." }));
+    $("refresh").hidden = false;
+  } finally { $("refresh").disabled = false; }
+}
+
+$("google").onclick = async () => {
+  $("google").disabled = true;
+  const { error } = await client.auth.signIn.social({ provider: "google", callbackURL: location.origin + "/desk/" });
+  if (error) { $("google").disabled = false; const m = $("signin-msg"); m.hidden = false; m.textContent = "Google sign-in did not start. Try again."; }
+};
+$("signout").onclick = async () => { await client.auth.signOut(); calls = []; load(); };
+$("refresh").onclick = load;
+$("denied-refresh").onclick = load;
+$("f-status").addEventListener("input", render);
+$("f-q").addEventListener("input", render);
+load();
+</script>
+</body>
+</html>
