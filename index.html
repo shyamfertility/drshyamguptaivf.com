@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dr Shyam N Gupta | Fertility &amp; IVF Specialist, J.P. Nagar, Bengaluru</title>
-<meta name="description" content="Dr Shyam N Gupta, MD – fertility &amp; IVF specialist and Centre Head, Indira IVF J.P. Nagar, Bengaluru. Focus: repeated IVF failure, miscarriage, male infertility.">
+<meta name="description" content="IVF specialist in J.P. Nagar, Bengaluru: 15,000+ egg retrievals, 4.8★ from 1,400+ Google reviews. Second opinions after failed IVF, miscarriage and male infertility. Request a call back.">
 <link rel="canonical" href="https://www.drshyamguptaivf.com/">
 <link rel="alternate" hreflang="en-IN" href="https://www.drshyamguptaivf.com/">
 <link rel="alternate" hreflang="kn-IN" href="https://www.drshyamguptaivf.com/kn/">
@@ -166,7 +166,8 @@ a{color:inherit}
   margin:.55rem 0 0;color:var(--ink)}
 .hero h1 .given{display:block;font-style:italic;font-weight:300;color:var(--brand);
   font-size:.4em;margin-bottom:.3em;letter-spacing:.01em}
-.role{margin-top:.85rem;font-size:1.1rem;color:var(--ink);font-weight:600;line-height:1.4}
+.hero h1 .h1-role{display:block;margin-top:.6rem;font-family:var(--sans,inherit);font-style:normal;font-size:max(.3em,1.05rem);font-weight:700;letter-spacing:0;line-height:1.35;color:var(--ink)}
+.role{margin-top:.5rem;font-size:1.1rem;color:var(--ink);font-weight:600;line-height:1.4}
 .role span{color:var(--muted);font-weight:400}
 .degrees{margin-top:.4rem;font-size:.86rem;color:var(--muted)}
 .lede{margin-top:1.1rem;max-width:48ch;color:var(--body);font-size:1.03rem;line-height:1.65}
@@ -775,6 +776,12 @@ strong{font-weight:700;color:var(--ink)}
 .f-row{display:grid;grid-template-columns:1fr 1fr;gap:.9rem}
 .book-form .btn{justify-self:start}
 .f-note{margin:0;font-size:.8rem;color:var(--muted)}
+.f-hp{position:absolute!important;left:-9999px;width:1px;height:1px;overflow:hidden}
+.book-form label.f-consent{display:flex;gap:.6rem;align-items:flex-start;font-weight:500;font-size:.82rem;color:var(--body)}
+.book-form .f-consent input{width:auto;margin-top:.2rem;flex:none}
+.book-done{display:grid;gap:.8rem}
+.book-done h3{margin:0;color:var(--ink);font-size:1.3rem}
+.book-done p{margin:0}
 @media (max-width:860px){.book-in{grid-template-columns:1fr}}
 @media (max-width:520px){.f-row{grid-template-columns:1fr}}
 
@@ -1056,8 +1063,8 @@ footer.mega address{font-style:normal;display:grid;gap:.4rem;font-size:.9rem}
     <div class="hero-copy">
       <a class="path-pill" href="#pathways">Not sure where to start? <b>Find your pathway</b> <i aria-hidden="true">&#8594;</i></a>
       <p class="eyebrow on-pine">Indira IVF &nbsp;·&nbsp; J.P. Nagar, Bengaluru</p>
-      <h1><span class="given">Dr</span> Shyam N Gupta</h1>
-      <p class="role">Fertility &amp; IVF Specialist <span>·</span> Gynaecological Endoscopic Surgeon</p>
+      <h1><span class="given">Dr</span> Shyam N Gupta<span class="h1-role">Fertility &amp; IVF Specialist in J.P. Nagar, Bengaluru</span></h1>
+      <p class="role">Gynaecological Endoscopic Surgeon <span>·</span> Centre Head, Indira IVF</p>
       <p class="degrees">MBBS &nbsp;· &nbsp;MD (Obstetrics &amp; Gynaecology) &nbsp;·&nbsp; FIAGE &nbsp;·&nbsp; FMAS</p>
       <p class="lede">Twelve years in reproductive medicine, much of it spent on the cases that arrive after other cycles have already failed — <span class="hl">recurrent implantation failure, recurrent miscarriage, severe male factor infertility</span>. Centre Head at Indira IVF Bengaluru and Zonal Business Director for Indira IVF South.</p>
       <div class="chips">
@@ -1876,7 +1883,7 @@ footer.mega address{font-style:normal;display:grid;gap:.4rem;font-size:.9rem}
       <p>Tell the clinic what brought you here and when to call. Bring nothing but the question &#8212; reports can follow.</p>
       <ul class="ticks on-dark">
         <li>No treatment commitment</li>
-        <li>Private &#8212; nothing is stored on this website</li>
+        <li>Private &#8212; used only to call you back</li>
         <li>Calls in English, Hindi, Kannada, Nepali or Bengali</li>
       </ul>
       <p class="book-alt">Or call directly: <a href="tel:+919899984791">+91 98999 84791</a></p>
@@ -1923,8 +1930,10 @@ footer.mega address{font-style:normal;display:grid;gap:.4rem;font-size:.9rem}
         <textarea name="note" rows="3" placeholder="For example: two failed transfers, AMH 0.8, travelling from Kathmandu"></textarea>
       </label>
       <input type="hidden" name="text" value="Hello, I would like to request a call about fertility treatment.">
-      <button class="btn btn-solid" type="submit">Send on WhatsApp</button>
-      <p class="f-note">This opens WhatsApp with your message written out. You can read and edit it before sending.</p>
+      <label class="f-hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
+      <label class="f-consent"><input type="checkbox" name="consent" required> <span>I agree that the clinic may store these details and call or WhatsApp me about my enquiry. <a href="/privacy/">Privacy</a></span></label>
+      <button class="btn btn-solid" type="submit">Request my call</button>
+      <p class="f-note" id="book-status" role="status" aria-live="polite">The clinic calls back at the time you choose. You can also continue on WhatsApp after sending.</p>
     </form>
   </div>
 </section>
@@ -2305,10 +2314,17 @@ footer.mega address{font-style:normal;display:grid;gap:.4rem;font-size:.9rem}
   });
 })();
 
-/* ---- request-a-call: compose a WhatsApp message, store nothing ---- */
+/* ---- request-a-call: store the request, then offer WhatsApp as a second channel ---- */
 (function () {
   var f = document.getElementById("book-form");
   if (!f) return;
+  var API = "https://br-wandering-surf-azaq9p4j-callback.compute.c-3.ap-southeast-1.aws.neon.tech/";
+  var CONSENT_VERSION = "2026-12-01";
+  var status = document.getElementById("book-status");
+  var btn = f.querySelector('button[type="submit"]');
+  function waUrl(lines) { return f.getAttribute("action") + "?text=" + encodeURIComponent(lines.join("\n")); }
+  function openWa(url) { var w = window.open(url, "_blank", "noopener"); if (!w) location.href = url; }
+  function mark(name) { try { window.dsgTrack && window.dsgTrack(name); } catch (e) {} }
   f.addEventListener("submit", function (ev) {
     ev.preventDefault();
     if (!f.reportValidity()) return;
@@ -2323,9 +2339,41 @@ footer.mega address{font-style:normal;display:grid;gap:.4rem;font-size:.9rem}
       "Language: " + v("lang")
     ];
     if (v("note")) lines.push("", v("note"));
-    var url = f.getAttribute("action") + "?text=" + encodeURIComponent(lines.join("\n"));
-    var w = window.open(url, "_blank", "noopener");
-    if (!w) location.href = url;   // pop-up blocked: go there in this tab
+    var url = waUrl(lines);
+    var ref = "";
+    try { var r = document.referrer && new URL(document.referrer); if (r && r.hostname !== location.hostname) ref = r.hostname; } catch (e) {}
+    var payload = {
+      name: v("name"), phone: v("phone"), reason: v("reason"), time: v("time"), lang: v("lang"), note: v("note"),
+      website: v("website"), consent: f.elements.consent.checked ? "true" : "false", consent_version: CONSENT_VERSION,
+      page: location.pathname + location.hash, ref: ref, utm: new URLSearchParams(location.search).get("utm_source") || ""
+    };
+    btn.disabled = true; btn.textContent = "Sending\u2026";
+    var ctrl = window.AbortController ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 12000);
+    fetch(API, { method: "POST", body: JSON.stringify(payload), headers: { "Content-Type": "text/plain" }, signal: ctrl ? ctrl.signal : undefined })
+      .then(function (res) { return res.json(); })
+      .then(function (out) {
+        clearTimeout(timer);
+        if (!out || !out.ok) throw new Error((out && out.error) || "failed");
+        mark("book");
+        var done = document.createElement("div");
+        done.className = "book-done";
+        done.setAttribute("role", "status");
+        var h = document.createElement("h3"); h.textContent = "Thank you, " + v("name").split(" ")[0] + ". Your request has reached the clinic.";
+        var p = document.createElement("p"); var when = v("time") === "Any time" ? "at any time" : v("time").toLowerCase();
+        p.textContent = "Expect a call on " + v("phone") + " \u2014 " + when + ", in " + v("lang") + ". Calls are returned Monday to Saturday, 9 am to 6 pm.";
+        var a = document.createElement("a"); a.className = "btn btn-ghost"; a.href = url; a.style.justifySelf = "start"; a.target = "_blank"; a.rel = "noopener";
+        a.textContent = "Also send on WhatsApp (optional)";
+        done.append(h, p, a);
+        f.replaceChildren(done);
+      })
+      .catch(function () {
+        clearTimeout(timer);
+        // Could not save: fall back to the old behaviour so the enquiry is never lost.
+        btn.disabled = false; btn.textContent = "Request my call";
+        status.textContent = "We could not send that just now, so WhatsApp is opening with your message written out. Please press send there.";
+        openWa(url);
+      });
   });
 })();
 </script>
